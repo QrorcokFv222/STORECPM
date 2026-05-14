@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>TRANZ STORE - Jasa Tuning & Suntik CPM</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #0a0f1e; min-height: 100vh; overflow-x: hidden; }
+
+        /* LOGIN PAGE PANTAI */
+        .login-page {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 2000;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .login-page.hide { display: none; }
+        .beach-bg {
+            position: absolute; width: 100%; height: 100%; object-fit: cover; z-index: 0;
+        }
+        .login-card {
+            position: relative; z-index: 10; background: rgba(0,0,0,0.65); backdrop-filter: blur(14px);
+            border-radius: 48px; padding: 2rem; width: 90%; max-width: 400px; text-align: center;
+            border: 1px solid rgba(255,255,200,0.3); box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+        }
+        .login-card h2 { color: white; font-weight: 800; font-size: 2rem; margin-bottom: 0.5rem; }
+        .login-card p { color: #ffd966; margin-bottom: 1.8rem; font-weight: 600; font-size: 1.1rem; }
+        .login-input {
+            width: 100%; padding: 15px 20px; border-radius: 60px; border: none;
+            background: rgba(255,255,245,0.95); font-size: 1rem; text-align: center; margin-bottom: 18px; outline: none;
+        }
+        .login-btn {
+            background: linear-gradient(95deg, #ff9800, #ff5722); border: none; padding: 14px 20px;
+            width: 100%; border-radius: 60px; font-weight: 800; font-size: 1.1rem; color: white;
+            cursor: pointer; transition: 0.2s;
+        }
+        .login-btn:hover { transform: scale(1.02); }
+        .loading-spinner {
+            display: none; margin-top: 15px; color: white; font-size: 0.9rem;
+            justify-content: center; align-items: center; gap: 10px;
+        }
+        .loading-spinner.active { display: flex; }
+        .spinner-small {
+            width: 20px; height: 20px; border: 2px solid rgba(255,255,255,0.3);
+            border-top: 2px solid #ff9800; border-radius: 50%; animation: spin 0.6s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* MAIN DASHBOARD GUNUNG SUNSET */
+        .main-dashboard { display: none; min-height: 100vh; position: relative; }
+        .main-dashboard.show { display: block; }
+        .mountain-bg {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0;
+            background: linear-gradient(180deg, #ff7e5e 0%, #feb47b 40%, #2c2f36 80%);
+        }
+        .sun {
+            position: fixed; bottom: 30%; right: 10%; width: 130px; height: 130px;
+            background: radial-gradient(circle, #ffdd99, #ffaa55); border-radius: 50%;
+            box-shadow: 0 0 80px rgba(255,160,50,0.8); z-index: 1;
+            animation: gentlePulse 3s infinite;
+        }
+        @keyframes gentlePulse { 0%,100%{transform:scale(1);opacity:.95} 50%{transform:scale(1.02);opacity:1} }
+        .mountain-shape {
+            position: fixed; bottom: 0; left: 0; width: 100%; height: 45%; z-index: 1;
+            background: linear-gradient(0deg, #0f1a1f 0%, #1a2a2e 100%);
+            clip-path: polygon(0% 100%, 0% 35%, 12% 25%, 25% 40%, 38% 20%, 52% 35%, 68% 18%, 82% 30%, 92% 22%, 100% 35%, 100% 100%);
+        }
+        .mountain-shape2 {
+            position: fixed; bottom: 0; left: 0; width: 100%; height: 35%; z-index: 1;
+            background: #0c1419;
+            clip-path: polygon(0% 100%, 0% 55%, 18% 45%, 32% 58%, 48% 40%, 65% 52%, 78% 38%, 100% 48%, 100% 100%);
+        }
+        .particle {
+            position: fixed; background: #ffaa33; border-radius: 50%; pointer-events: none; z-index: 2;
+            box-shadow: 0 0 3px #ff8800; animation: fall linear infinite;
+        }
+        @keyframes fall {
+            0% { transform: translateY(-10vh) translateX(0); opacity: 0; }
+            10% { opacity: 0.8; }
+            90% { opacity: 0.5; }
+            100% { transform: translateY(110vh) translateX(15px); opacity: 0; }
+        }
+        .content-overlay { position: relative; z-index: 15; padding: 20px 20px 60px; max-width: 1300px; margin: 0 auto; }
+        .shop-header { text-align: center; margin-bottom: 20px; }
+        .shop-header h1 { font-size: 2.3rem; background: linear-gradient(135deg, #FFE6B0, #FFA559); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 800; }
+        .btn-wa-group { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 15px 0; }
+        .btn-wa, .btn-grub, .btn-testi { background: #25D366; padding: 10px 22px; border-radius: 40px; color: white; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; font-weight: bold; font-size: 0.9rem; transition: 0.2s; }
+        .btn-grub { background: #3b5998; }
+        .btn-testi { background: #7c3aed; }
+        .services-grid { display: flex; flex-direction: column; gap: 18px; }
+        .category { background: rgba(8,12,22,0.85); backdrop-filter: blur(10px); border-radius: 28px; padding: 18px 22px; border: 1px solid rgba(255,180,80,0.3); }
+        .category-title { font-size: 1.4rem; font-weight: 800; color: #ffcf8a; border-left: 5px solid #ffaa44; padding-left: 14px; margin-bottom: 15px; }
+        .item-list { display: flex; flex-wrap: wrap; gap: 10px; }
+        .price-card { background: rgba(0,0,0,0.6); border-radius: 30px; padding: 6px 16px; font-size: 0.85rem; color: #fef3da; border: 1px solid rgba(255,200,100,0.4); }
+        .price-card strong { color: #ffbc6e; }
+        .price-card span { color: #ffaa55; font-weight: 600; }
+        .footer-note { text-align: center; margin-top: 35px; color: #aaa; font-size: 0.75rem; }
+        @media (max-width:600px){
+            .category-title{font-size:1.2rem}
+            .price-card{font-size:0.72rem;padding:5px 10px}
+            .shop-header h1{font-size:1.6rem}
+            .btn-wa, .btn-grub, .btn-testi { padding: 7px 12px; font-size: 0.7rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- LOGIN PAGE PANTAI -->
+<div id="loginPage" class="login-page">
+    <img class="beach-bg" src="https://images.pexels.com/photos/753626/pexels-photo-753626.jpeg?auto=compress&cs=tinysrgb&w=1600" alt="Pantai">
+    <div class="login-card">
+        <h2>🏝️ TRANZ STORE</h2>
+        <p>LOGIN</p>
+        <input type="text" id="usernameInput" class="login-input" placeholder="Masukkan username kamu" autocomplete="off">
+        <button id="loginBtn" class="login-btn" onclick="doLoginNow()">MASUK 🚀</button>
+        <div id="loadingIndicator" class="loading-spinner">
+            <div class="spinner-small"></div>
+            <span>Memuat dashboard...</span>
+        </div>
+    </div>
+</div>
+
+<!-- MAIN DASHBOARD GUNUNG SUNSET -->
+<div id="mainDashboard" class="main-dashboard">
+    <div class="mountain-bg"></div>
+    <div class="sun"></div>
+    <div class="mountain-shape"></div>
+    <div class="mountain-shape2"></div>
+    <div class="content-overlay">
+        <div class="shop-header">
+            <h1><i class="fas fa-mountain-sun"></i> TRANZ STORE | FULL SERVICE</h1>
+            <div class="btn-wa-group">
+                <a href="https://wa.me/6285935103545" target="_blank" class="btn-wa"><i class="fab fa-whatsapp"></i> +62 859-3510-3545</a>
+                <a href="https://chat.whatsapp.com/L45rFZPHink8lwuNRMlWM5" target="_blank" class="btn-grub"><i class="fab fa-whatsapp"></i> Grup Marketplace</a>
+                <a href="https://whatsapp.com/channel/0029Vb6MHYz2kNFhLVYNva3q" target="_blank" class="btn-testi"><i class="fab fa-whatsapp"></i> Saluran Testimoni</a>
+            </div>
+        </div>
+        <div class="services-grid">
+            <!-- TUNE UP & GLITCH NORMAL -->
+            <div class="category">
+                <div class="category-title"><i class="fas fa-tachometer-alt"></i> TUNE UP & GLITCH NORMAL</div>
+                <div class="item-list">
+                    <div class="price-card">TUNE UP NORMAL: <strong>300HP/414HP/1695HP/FREE REQUEST</strong> <span>= 5RB</span></div>
+                    <div class="price-card">GLITCH NORMAL: <strong>1515HP/1695HP/1511HP/FREE REQUEST</strong> <span>= 5RB</span></div>
+                </div>
+            </div>
+            <!-- PROFESIONAL & FFA -->
+            <div class="category">
+                <div class="category-title"><i class="fas fa-crown"></i> PROFESIONAL & FFA</div>
+                <div class="item-list">
+                    <div class="price-card">TUNE UP 7 SECOND <span>= 10RB</span></div>
+                    <div class="price-card">TUNE UP 6 SECOND <span>= 15RB</span></div>
+                    <div class="price-card">GLITCH 4 SECOND <span>= 11RB</span></div>
+                    <div class="price-card">GLITCH 3 SECOND <span>= 16RB</span></div>
+                    <div class="price-card">FFA 4 SECOND <span>= 11RB</span></div>
+                </div>
+            </div>
+            <!-- JOKI RANK & WEBSITE -->
+            <div class="category">
+                <div class="category-title"><i class="fas fa-ranking-star"></i> JOKI RANK & WEBSITE</div>
+                <div class="item-list">
+                    <div class="price-card">JOKI RANK KING <span>= 10RB</span></div>
+                    <div class="price-card">WEBSITE JOKI RANK KING <span>= 20RB</span></div>
+                </div>
+            </div>
+            <!-- SUNTIK COIN & MONEY -->
+            <div class="category">
+                <div class="category-title"><i class="fas fa-coins"></i> SUNTIK COIN & MONEY</div>
+                <div class="item-list">
+                    <div class="price-card">30.000 COIN <span>= 3RB</span></div>
+                    <div class="price-card">500.000 COIN <span>= 6RB</span></div>
+                    <div class="price-card">50.000.000 MONEY <span>= 3RB</span></div>
+                </div>
+            </div>
+            <!-- CHROME PREMIUM -->
+            <div class="category">
+                <div class="category-title"><i class="fas fa-chrome"></i> CHROME PREMIUM</div>
+                <div class="item-list">
+                    <div class="price-card">CHROME BODY <span>= 3RB</span></div>
+                    <div class="price-card">CHROME VLEG <span>= 3RB</span></div>
+                    <div class="price-card">CHROME HEADLIGHTS NYALA <span>= 3RB</span></div>
+                    <div class="price-card">CHROME CALIPER NYALA <span>= 3RB</span></div>
+                    <div class="price-card">CHROME WINDOWS NYALA <span>= 3RB</span></div>
+                </div>
+            </div>
+            <!-- UNLOCK PREMIUM -->
+            <div class="category">
+                <div class="category-title"><i class="fas fa-unlock-alt"></i> UNLOCK PREMIUM</div>
+                <div class="item-list">
+                    <div class="price-card">UNLOCK MESIN W16 <span>= 5RB</span></div>
+                    <div class="price-card">UNLOCK HOUSE 3 <span>= 5RB</span></div>
+                    <div class="price-card">UNLOCK SERINE <span>= 3RB</span></div>
+                    <div class="price-card">UNLOCK MOBIL PREMIUM <span>= 5RB</span></div>
+                    <div class="price-card">UNLOCK BAJU CLAN <span>= 5RB</span></div>
+                    <div class="price-card">UNLOCK BAJU PREMIUM <span>= 5RB</span></div>
+                    <div class="price-card">UNLOCK PREMIUM BODY KIT <span>= 5RB</span></div>
+                </div>
+            </div>
+            <!-- BAN SPECIAL -->
+            <div class="category">
+                <div class="category-title"><i class="fas fa-circle-notch"></i> BAN SPECIAL</div>
+                <div class="item-list">
+                    <div class="price-card">BAN UFO <span>= 3RB</span></div>
+                    <div class="price-card">BAN MIRING <span>= 3RB</span></div>
+                    <div class="price-card">ANGLE BAN 90° <span>= 3RB</span></div>
+                </div>
+            </div>
+            <!-- MODIFIKASI MOBIL -->
+            <div class="category">
+                <div class="category-title"><i class="fas fa-car"></i> MODIFIKASI MOBIL</div>
+                <div class="item-list">
+                    <div class="price-card">COPY MOBIL <span>= 5RB</span></div>
+                    <div class="price-card">SPOILER MOBIL <span>= 5RB</span></div>
+                    <div class="price-card">ROOFF MOBIL <span>= 5RB</span></div>
+                </div>
+            </div>
+            <!-- SCRIPT & TIMING -->
+            <div class="category">
+                <div class="category-title"><i class="fas fa-code"></i> SCRIPT & TIMING</div>
+                <div class="item-list">
+                    <div class="price-card">FFA TIMING KUDA PERMANEN <span>= 5RB</span></div>
+                    <div class="price-card">SCRIPT TIMING KUDA <span>= 10RB</span></div>
+                    <div class="price-card">SCRIPT SLEMBER 3 LANGKAH <span>= 150RB</span></div>
+                    <div class="price-card">CUSTOM ID CPM <span>= 5RB</span></div>
+                    <div class="price-card">DOWNLOAD VIRTUAL DAN GAME GUARDIAN + DIAJARIN, BONUS SCRIPT <span>= 15RB</span></div>
+                </div>
+            </div>
+            <!-- AKUN CPM PREMIUM -->
+            <div class="category">
+                <div class="category-title"><i class="fas fa-id-card"></i> AKUN CPM PREMIUM</div>
+                <div class="item-list">
+                    <div class="price-card"><strong>VERSI NORMAL:</strong> COIN 10.000 | MONEY 10.000.000 | RANK KING | WS 10 | POLOSAN 10 <span>= 16RB</span></div>
+                    <div class="price-card"><strong>VERSI PROFESIONAL:</strong> COIN 30.000 | MONEY 30.000.000 | RANK KING | WS 30 | POLOSAN 20 <span>= 25RB</span></div>
+                    <div class="price-card"><strong>VERSI EXCELLENT:</strong> COIN 500.000 | MONEY 50.000.000 | RANK KING | WS 60 | POLOSAN 50 | GARANSI 1 BULAN <span>= 65RB</span></div>
+                </div>
+            </div>
+            <!-- METODE PEMBAYARAN - HANYA QRIS ALL PAYMENT (nomor WA dan grub sudah dihilangkan) -->
+            <div class="category">
+                <div class="category-title"><i class="fas fa-credit-card"></i> METODE PEMBAYARAN</div>
+                <div class="item-list">
+                    <div class="price-card"><i class="fab fa-qrcode"></i> QRIS ALL PAYMENT</div>
+                </div>
+            </div>
+        </div>
+        <div class="footer-note">
+            <i class="fas fa-shield-alt"></i> TRANZ STORE | Terpercaya & Fast Respon
+        </div>
+    </div>
+</div>
+
+<script>
+    // Fungsi Login Global - PASTI JALAN karena dipanggil langsung dari onclick
+    var particleInterval = null;
+    
+    function doLoginNow() {
+        var usernameInput = document.getElementById('usernameInput');
+        var loadingIndicator = document.getElementById('loadingIndicator');
+        var loginPage = document.getElementById('loginPage');
+        var mainDashboard = document.getElementById('mainDashboard');
+        var loginBtn = document.getElementById('loginBtn');
+        
+        var username = usernameInput.value.trim();
+        
+        if (username === "") {
+            alert("❌ Masukkan username kamu dulu ya!");
+            return;
+        }
+        
+        // Tampilkan loading
+        loadingIndicator.classList.add('active');
+        if(loginBtn) loginBtn.disabled = true;
+        
+        // Simulasi loading 1.5 detik
+        setTimeout(function() {
+            loadingIndicator.classList.remove('active');
+            if(loginBtn) loginBtn.disabled = false;
+            
+            // Sembunyikan halaman login
+            loginPage.classList.add('hide');
+            
+            // Tampilkan dashboard
+            mainDashboard.classList.add('show');
+            
+            // Mulai partikel kecil oranye berjatuhan
+            startParticles();
+            
+            // Selamat datang
+            alert("Selamat datang " + username + "!");
+        }, 1500);
+    }
+    
+    // Fungsi partikel kecil oranye berjatuhan
+    function startParticles() {
+        if (particleInterval) clearInterval(particleInterval);
+        
+        // Hapus partikel lama
+        var oldParticles = document.querySelectorAll('.particle');
+        for (var i = 0; i < oldParticles.length; i++) {
+            oldParticles[i].remove();
+        }
+        
+        // Buat partikel setiap 150ms
+        particleInterval = setInterval(function() {
+            var particle = document.createElement('div');
+            particle.classList.add('particle');
+            var size = Math.random() * 4 + 2;
+            particle.style.width = size + 'px';
+            particle.style.height = size + 'px';
+            particle.style.left = Math.random() * 100 + '%';
+            var duration = Math.random() * 4 + 4;
+            particle.style.animationDuration = duration + 's';
+            particle.style.animationDelay = Math.random() * 2 + 's';
+            var colors = ['#ffaa33', '#ff9922', '#ff8811', '#ffaa44', '#ffbb55'];
+            particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+            document.body.appendChild(particle);
+            
+            setTimeout(function() {
+                if(particle && particle.remove) particle.remove();
+            }, duration * 1000);
+        }, 150);
+    }
+    
+    // Event untuk tombol Enter pada input username
+    document.addEventListener('DOMContentLoaded', function() {
+        var usernameInput = document.getElementById('usernameInput');
+        if (usernameInput) {
+            usernameInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    doLoginNow();
+                }
+            });
+        }
+        console.log("TRANZ STORE READY - Login siap | Metode pembayaran hanya QRIS");
+    });
+</script>
+</body>
+</html>
